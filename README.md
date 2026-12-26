@@ -1,12 +1,12 @@
 # iCard backend
 
-A TypeScript and Express API that stores users in Neon Postgres.
+A TypeScript and Express API that stores users in Neon Postgres with Drizzle ORM.
 
 ## Local setup
 
 Use Node.js 22.18 or newer. In the Neon console, create or select a project and
-run [the users migration](db/001_create_users.sql) in its SQL Editor. Use **Connect**
-to copy the connection string for the same database and branch.
+use **Connect** to copy the connection string for the database and branch you
+want to use.
 
 ```sh
 npm ci
@@ -15,7 +15,12 @@ openssl rand -hex 32
 ```
 
 Set `DATABASE_URL` to the Neon connection string in `.env` and set `JWT_SECRET`
-to the generated value. Then run `npm run dev`.
+to the generated value. Apply the migrations, then start the app.
+
+```sh
+npm run db:migrate
+npm run dev
+```
 
 | Setting | Value |
 | --- | --- |
@@ -25,6 +30,14 @@ to the generated value. Then run `npm run dev`.
 | `CORS_ORIGIN` | Optional. Set to your frontend's origin, for example `http://localhost:5173`. Defaults to `*`. |
 
 Variables set by your shell or hosting platform take precedence over `.env`.
+
+## Database migrations
+
+After changing the [Drizzle schema](src/models/schema.ts), run
+`npm run db:generate`, review and commit the new migration and its metadata in
+`db/`, then run `npm run db:migrate` against the target database before starting
+the updated app. The first migration also works on databases initialized with
+the previous SQL setup and preserves existing users.
 
 ## Sign in
 
@@ -40,8 +53,7 @@ return `200` if the password matches or `401` if it is incorrect. The
 `users.password` column stores a bcrypt hash.
 
 `POST /api/v1/auth/signup` still accepts `name`, `email` and `password`.
-`POST /api/v1/auth/login` signs in existing users. All three routes also work
-under `/api/auth`.
+Both routes also work under `/api/auth`.
 
 ## Compiled build
 

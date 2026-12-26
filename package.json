@@ -10,15 +10,18 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
     "dev": "node --env-file-if-exists=.env --watch src/server.ts",
     "typecheck": "tsc --noEmit",
-    "build": "tsc",
+    "build": "tsc --project tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/server.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
+    "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.12.1"
@@ -28,6 +31,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20.19.43",
+    "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   }
