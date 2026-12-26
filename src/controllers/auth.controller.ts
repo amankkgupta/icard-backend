@@ -11,10 +11,10 @@ export const signup: RequestHandler<object, unknown, SignupInput> = async (
   res.status(201).json({ message: "User registered successfully", ...result });
 };
 
-export const login: RequestHandler<object, unknown, LoginInput> = async (
+export const signin: RequestHandler<object, unknown, LoginInput> = async (
   req,
   res,
 ) => {
-  const result = await authService.login(req.body);
-  res.json({ message: "Login successful", ...result });
+  const { created, user, token } = await authService.signin(req.body);
+  res.status(created ? 201 : 200).json({ user, token });
 };
