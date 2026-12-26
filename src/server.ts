@@ -10,39 +10,7 @@ app.use(cors({ origin: envConfig.corsOrigin }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(["/api/auth", "/api/v1/auth"], authRouter);
-
-const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
-  if (res.headersSent) {
-    next(error);
-    return;
-  }
-
-  const statusCode =
-    error instanceof Error && "statusCode" in error
-      ? error.statusCode
-      : undefined;
-
-  if (
-    error instanceof Error &&
-    typeof statusCode === "number" &&
-    Number.isInteger(statusCode) &&
-    statusCode >= 400 &&
-    statusCode < 500
-  ) {
-    const message =
-      "type" in error && error.type === "entity.parse.failed"
-        ? "Invalid JSON body"
-        : error.message;
-    res.status(statusCode).json({ error: { message } });
-    return;
-  }
-
-  console.error(error);
-  res.status(500).json({ error: { message: "Internal server error" } });
-};
-
-app.use(handleError);
+app.use("/api/v1/auth", authRouter);
 
 app.listen(envConfig.port, (error?: Error) => {
   if (error) {
