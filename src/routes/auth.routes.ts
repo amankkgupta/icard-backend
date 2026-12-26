@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { signup, login } from "../controllers/auth.controller.ts";
+import { signup, signin } from "../controllers/auth.controller.ts";
 import {
   validateSignup,
-  validateLogin,
+  validateSignin,
 } from "../middlewares/auth.middleware.ts";
 import type { LoginInput, SignupInput } from "../services/auth.service.ts";
 
@@ -13,10 +13,10 @@ router.post<"/signup", object, unknown, SignupInput>(
   validateSignup,
   signup,
 );
-router.post<"/login", object, unknown, LoginInput>(
-  "/login",
-  validateLogin,
-  login,
+router.post<"/signin", object, unknown, LoginInput>(
+  "/signin",
+  validateSignin,
+  signin,
 );
 
 export default router;
