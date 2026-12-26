@@ -1,8 +1,8 @@
 import { neon } from "@neondatabase/serverless";
-import { envConfig } from "./env.ts";
+import { drizzle } from "drizzle-orm/neon-http";
 
-if (!envConfig.databaseUrl) {
+if (!process.env.DATABASE_URL) {
   throw new Error("Set DATABASE_URL to your Neon connection string");
 }
 
-export const sql = neon(envConfig.databaseUrl);
+export const db = drizzle({ client: neon(process.env.DATABASE_URL) });

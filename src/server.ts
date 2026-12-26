@@ -1,16 +1,20 @@
 import cors from "cors";
+import { DrizzleQueryError } from "drizzle-orm";
 import express from "express";
 import type { ErrorRequestHandler } from "express";
-import { envConfig } from "./config/env.ts";
 import authRouter from "./routes/auth.routes.ts";
 
 const app = express();
 
-app.use(cors({ origin: envConfig.corsOrigin }));
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(["/api/auth", "/api/v1/auth"], authRouter);
+app.use("/api/v1/auth", authRouter);
+app.get("/", (req, res) => {
+  console.log("server running");
+  res.send("Hello Aman");
+});
 
 const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
   if (res.headersSent) {
@@ -38,18 +42,22 @@ const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
     return;
   }
 
-  console.error(error);
+  if (error instanceof DrizzleQueryError) {
+    console.error("Database query failed");
+  } else {
+    console.error(error);
+  }
   res.status(500).json({ error: { message: "Internal server error" } });
 };
 
 app.use(handleError);
 
-app.listen(envConfig.port, (error?: Error) => {
+app.listen(process.env.PORT, (error?: Error) => {
   if (error) {
-    console.error(`Could not listen on port ${envConfig.port}`, error);
+    console.error(`Could not listen on port ${process.env.PORT}`, error);
     process.exitCode = 1;
     return;
   }
 
-  console.log(`Server listening on port ${envConfig.port}`);
+  console.log(`Server listening on port ${process.env.PORT}`);
 });

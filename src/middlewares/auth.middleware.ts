@@ -16,10 +16,11 @@ const registrationError = (email: string, password: string) => {
   if (password.length < 6) {
     return "Password must be at least 6 characters";
   }
-};
 
-const passwordLengthError = (password: string) =>
-  bcrypt.truncates(password) ? "Password must be at most 72 bytes" : undefined;
+  if (bcrypt.truncates(password)) {
+    return "Password must be at most 72 bytes";
+  }
+};
 
 // Middleware checks input before the controller runs.
 export const validateSignup: AuthValidator = (req, res, next) => {
@@ -38,8 +39,7 @@ export const validateSignup: AuthValidator = (req, res, next) => {
       .json({ error: { message: "name, email and password are required" } });
   }
 
-  const message =
-    registrationError(email, password) ?? passwordLengthError(password);
+  const message = registrationError(email, password);
   if (message) {
     return res.status(400).json({ error: { message } });
   }
@@ -47,29 +47,23 @@ export const validateSignup: AuthValidator = (req, res, next) => {
   next();
 };
 
-export const validateSignin =
-  (allowRegistration: boolean): AuthValidator =>
-  (req, res, next) => {
-    const { email, password } = req.body || {};
-    if (
-      typeof email !== "string" ||
-      !email.trim() ||
-      typeof password !== "string" ||
-      !password
-    ) {
-      return res
-        .status(400)
-        .json({ error: { message: "email and password are required" } });
-    }
+export const validateSignin: AuthValidator = (req, res, next) => {
+  const { email, password } = req.body || {};
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    return res
+      .status(400)
+      .json({ error: { message: "email and password are required" } });
+  }
 
-    const message =
-      (allowRegistration ? registrationError(email, password) : undefined) ??
-      passwordLengthError(password);
-    if (message) {
-      return res.status(400).json({ error: { message } });
-    }
+  const message = registrationError(email, password);
+  if (message) {
+    return res.status(400).json({ error: { message } });
+  }
 
-    next();
-  };
-
-
+  next();
+};
