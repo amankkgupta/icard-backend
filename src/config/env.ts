@@ -13,5 +13,6 @@ if (!jwtSecret?.trim()) {
 export const envConfig = {
   port,
   jwtSecret,
+  databaseUrl: process.env.DATABASE_URL?.trim(),
   corsOrigin: process.env.CORS_ORIGIN?.trim() || "*",
 };

@@ -1,20 +1,25 @@
-type NewUser = { name: string; email: string; password: string };
-export type User = NewUser & { id: number };
+import { sql } from "../config/database.ts";
 
-// Demo database: users disappear when the server restarts.
-const users = new Map<string, User>();
-let nextId = 1;
+type UserCredentials = { email: string; password: string; name: string | null };
+export type User = UserCredentials & { id: number };
 
-export const findByEmail = (email: string) => users.get(email);
+export const findByEmail = async (email: string): Promise<User | undefined> => {
+  const [user] = (await sql`
+    SELECT id, name, email, password FROM users WHERE email = ${email}
+  `) as User[];
+  return user;
+};
 
-export const create = ({ name, email, password }: NewUser): User => {
-  if (users.has(email)) {
-    throw Object.assign(new Error("Email is already registered"), {
-      statusCode: 409,
-    });
-  }
-
-  const user = { id: nextId++, name, email, password };
-  users.set(email, user);
+export const create = async ({
+  name,
+  email,
+  password,
+}: UserCredentials): Promise<User | undefined> => {
+  const [user] = (await sql`
+    INSERT INTO users (name, email, password)
+    VALUES (${name}, ${email}, ${password})
+    ON CONFLICT (email) DO NOTHING
+    RETURNING id, name, email, password
+  `) as User[];
   return user;
 };
