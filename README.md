@@ -66,9 +66,7 @@ npm start
 ## iCard checkout with PhonePe
 
 Apply the database migrations with `npm run db:migrate` on your Neon test branch.
-Set `ICARD_PRODUCT_NAME` and `ICARD_AMOUNT` to the product name and price in
-rupees. The sandbox defaults are iCard and ₹499. All iCard API responses and
-database records use rupees. Set the price explicitly for production.
+Order amounts in API responses and database records are in rupees.
 
 Use `PHONEPE_ENV=sandbox` with your PhonePe Client ID, Client Secret, and Client
 Version. Set `CHECKOUT_RETURN_URL` to the frontend result page, such as
@@ -79,7 +77,10 @@ webhook authentication method and set the matching username and password in the
 backend environment.
 
 1. Sign in and use the JWT as a bearer token for the next three requests.
-2. Call `POST /api/v1/orders` to create an order at the configured price.
+2. Call `POST /api/v1/orders/create-order` with
+   `{ "product_name": "iCard", "amount": 499 }`. Both fields are required.
+   Send `amount` in rupees with a minimum of ₹1 and up to two decimal places.
+   Checkout uses the amount saved on the order.
 3. Call `POST /api/v1/payments/phonepe/checkout` with `{ "orderId": "<id>" }`.
    Redirect the browser to the returned `checkoutUrl`. On `202`, retry
    checkout with the same order ID to look up the active attempt.

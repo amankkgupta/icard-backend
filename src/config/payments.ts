@@ -3,15 +3,6 @@ export function toPhonePeAmount(amount: string): number {
   return Number(rupees) * 100 + Number(fraction.padEnd(2, "0"));
 }
 
-export const product = {
-  name: process.env.ICARD_PRODUCT_NAME?.trim() || "iCard",
-  amount: process.env.ICARD_AMOUNT?.trim() || "499",
-};
-
-if (!/^\d{1,10}(\.\d{1,2})?$/.test(product.amount) || toPhonePeAmount(product.amount) < 100) {
-  throw new Error("ICARD_AMOUNT must be at least 1 rupee, with up to two decimal places");
-}
-
 export function getPhonePeConfig() {
   const {
     PHONEPE_CLIENT_ID: clientId,
@@ -33,9 +24,6 @@ export function getPhonePeConfig() {
     || (environment !== "sandbox" && environment !== "production")
     || (environment === "production" && url.protocol !== "https:")) {
     throw new Error("Set the PhonePe credentials, webhook credentials, and a valid CHECKOUT_RETURN_URL");
-  }
-  if (environment === "production" && !process.env.ICARD_AMOUNT?.trim()) {
-    throw new Error("Set ICARD_AMOUNT explicitly for production");
   }
   return { clientId, clientSecret, clientVersion, webhookUsername, webhookPassword, url, environment };
 }

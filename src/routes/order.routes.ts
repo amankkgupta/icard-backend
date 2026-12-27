@@ -4,6 +4,6 @@ import { requireUser } from "../middlewares/auth.middleware.ts";
 
 const router = Router();
 
-router.post("/", requireUser, createOrder);
+router.post("/create-order", requireUser, createOrder);
 
 export default router;

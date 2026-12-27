@@ -1,18 +1,17 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "../config/database.ts";
-import { product } from "../config/payments.ts";
 import { orders, users } from "../db/schema.ts";
 
-export async function createOrder(userId: string) {
+export async function createOrder(userId: string, productName: string, amount: string) {
   const [user] = await db.select({ id: users.id }).from(users).where(eq(users.id, userId));
   if (!user) {
     throw Object.assign(new Error("User account is unavailable"), { statusCode: 401 });
   }
 
   const [order] = await db.insert(orders).values({
-    productName: product.name,
+    productName,
     userId: user.id,
-    amount: product.amount,
+    amount,
   }).returning();
 
   return order;
