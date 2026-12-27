@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import type { RequestHandler } from "express";
 
 type AuthBody = { name?: unknown; email?: unknown; password?: unknown };
@@ -66,4 +67,27 @@ export const validateSignin: AuthValidator = (req, res, next) => {
   }
 
   next();
+};
+
+export const isUuid = (value: unknown): value is string =>
+  typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+
+export const requireUser: RequestHandler = (req, res, next) => {
+  const token = /^Bearer (\S+)$/i.exec(req.get("Authorization") ?? "")?.[1];
+  try {
+    if (token && process.env.JWT_SECRET) {
+      const claims = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+      if (typeof claims !== "string" && isUuid(claims.sub)) {
+        res.locals.userId = claims.sub;
+        next();
+        return;
+      }
+    }
+  } catch (error) {
+    if (!(error instanceof jwt.JsonWebTokenError)) {
+      next(error);
+      return;
+    }
+  }
+  res.status(401).json({ error: { message: "A valid bearer token is required" } });
 };
