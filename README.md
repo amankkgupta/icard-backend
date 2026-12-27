@@ -33,7 +33,7 @@ Variables set by your shell or hosting platform take precedence over `.env`.
 
 ## Database migrations
 
-After changing the [Drizzle schema](src/models/schema.ts), run
+After changing the [Drizzle schema](src/db/schema.ts), run
 `npm run db:generate`, review and commit the new migration and its metadata in
 `db/`, then run `npm run db:migrate` against the target database before starting
 the updated app. The first migration also works on databases initialized with
@@ -62,3 +62,36 @@ npm run typecheck
 npm run build
 npm start
 ```
+
+## iCard checkout with PhonePe
+
+Apply the database migrations with `npm run db:migrate` on your Neon test branch.
+Set `ICARD_PRODUCT_NAME` and `ICARD_AMOUNT` to the product name and price in
+rupees. The sandbox defaults are iCard and ₹499. All iCard API responses and
+database records use rupees. Set the price explicitly for production.
+
+Use `PHONEPE_ENV=sandbox` with your PhonePe Client ID, Client Secret, and Client
+Version. Set `CHECKOUT_RETURN_URL` to the frontend result page, such as
+`https://your-site.example/checkout/result`. Register the public HTTPS URL
+`/api/v1/payments/phonepe/webhook` in the PhonePe dashboard for
+`checkout.order.completed` and `checkout.order.failed`. Choose SHA as the
+webhook authentication method and set the matching username and password in the
+backend environment.
+
+1. Sign in and use the JWT as a bearer token for the next three requests.
+2. Call `POST /api/v1/orders` to create an order at the configured price.
+3. Call `POST /api/v1/payments/phonepe/checkout` with `{ "orderId": "<id>" }`.
+   Redirect the browser to the returned `checkoutUrl`. On `202`, retry
+   checkout with the same order ID to look up the active attempt.
+4. The result page reads `paymentId` from the return URL and polls
+   `GET /api/v1/payments/:paymentId`. Use `COMPLETED` to display simulated
+   success. The server logs `Payment successful` after persisting confirmation.
+
+The backend verifies PhonePe's webhook credentials, matches the order and amount,
+and updates the payment and order. While a payment is pending, the status
+endpoint checks PhonePe directly so the result page can recover from a missed
+webhook. Poll every few seconds while the result page is open. Once PhonePe
+confirms a failed attempt, checkout can be retried for the same order.
+
+After sandbox UAT, configure production credentials and webhook settings and set
+`PHONEPE_ENV=production`.
